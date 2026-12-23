@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EE">
+<title>短板说明书 · 测测你的缺点值多少钱</title>
+<style>
+  :root{
+    --bg:#F7F4EE; --ink:#141414; --ink2:#5A554C; --line:#E2DCD0;
+    --card:#FFFFFF; --accent:#E8503A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  body{min-height:100vh;display:flex;justify-content:center;}
+  #app{width:100%;max-width:480px;min-height:100vh;position:relative;overflow:hidden;}
+
+  /* ---------- 封面 ---------- */
+  .cover{padding:64px 28px 48px;min-height:100vh;display:flex;flex-direction:column;}
+  .kicker{font-size:12px;letter-spacing:.32em;color:var(--ink2);margin-bottom:28px;}
+  .title{font-size:56px;line-height:1;font-weight:900;letter-spacing:-2px;margin:0;}
+  .title .hl{color:var(--accent);}
+  .subtitle{font-size:19px;font-weight:600;margin-top:22px;line-height:1.5;color:var(--ink);}
+  .rule{height:1px;background:var(--line);margin:32px 0;}
+  .lead{font-size:15px;line-height:1.9;color:var(--ink2);}
+  .lead b{color:var(--ink);font-weight:700;}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;}
+  .chip{font-size:12px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);background:#fff;}
+  .btn{margin-top:auto;padding-top:34px;}
+  .btn button{width:100%;border:0;border-radius:16px;background:var(--ink);color:#fff;
+    font-size:18px;font-weight:700;padding:20px;letter-spacing:1px;cursor:pointer;
+    font-family:inherit;transition:transform .12s ease;}
+  .btn button:active{transform:scale(.985);}
+  .tiny{font-size:12px;color:#9C9486;text-align:center;margin-top:16px;line-height:1.7;}
+
+  /* ---------- 答题 ---------- */
+  .quiz{padding:22px 22px 40px;min-height:100vh;display:flex;flex-direction:column;}
+  .bar{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--ink2);}
+  .bar .num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:13px;}
+  .track{height:3px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden;}
+  .track i{display:block;height:100%;width:0;background:var(--ink);transition:width .35s cubic-bezier(.4,0,.2,1);}
+  .q{margin-top:44px;font-size:24px;line-height:1.55;font-weight:800;letter-spacing:-.3px;}
+  .opts{margin-top:34px;display:flex;flex-direction:column;gap:12px;}
+  .opt{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:19px 20px;font-size:15.5px;line-height:1.62;color:var(--ink);font-family:inherit;cursor:pointer;
+    transition:border-color .15s ease,transform .12s ease,background .15s ease;}
+  .opt:active{transform:scale(.99);}
+  .opt.sel{border-color:var(--ink);background:#F0ECE2;}
+  .opt .idx{font-size:12px;color:#B0A895;font-weight:700;margin-right:11px;letter-spacing:.5px;}
+
+  /* ---------- 结果 ---------- */
+  .res{padding:0 0 60px;}
+  .rhead{padding:56px 26px 34px;color:#fff;position:relative;overflow:hidden;}
+  .rhead .rk{font-size:12px;letter-spacing:.28em;opacity:.8;margin-bottom:20px;font-weight:600;}
+  .rhead .rn{font-size:60px;font-weight:900;line-height:.98;letter-spacing:-3px;margin:0;}
+  .rhead .rs{font-size:14px;opacity:.85;margin-top:14px;font-weight:600;}
+  .rhead .rt{font-size:15.5px;line-height:1.75;margin-top:26px;opacity:.95;font-weight:600;}
+  .rhead .score{position:absolute;right:22px;top:26px;font-size:11px;opacity:.6;letter-spacing:.1em;}
+
+  .blocks{padding:0 22px;margin-top:-18px;position:relative;}
+  .blk{background:var(--card);border-radius:18px;padding:26px 22px;margin-bottom:12px;
+    border:1px solid var(--line);}
+  .blk h3{margin:0 0 14px;font-size:12px;letter-spacing:.16em;color:var(--ink2);font-weight:700;display:flex;align-items:center;gap:9px;}
+  .blk h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .blk p{margin:0;font-size:16px;line-height:1.85;color:var(--ink);}
+  .blk.quote{background:var(--ink);border-color:var(--ink);}
+  .blk.quote p{color:#fff;font-size:20px;line-height:1.6;font-weight:800;letter-spacing:-.2px;}
+  .jobs{display:flex;flex-wrap:wrap;gap:9px;margin-top:2px;}
+  .job{font-size:14px;padding:9px 14px;border-radius:10px;background:#F1EDE4;color:var(--ink);font-weight:600;}
+  .badge{display:inline-block;font-size:12px;padding:5px 11px;border-radius:8px;margin-top:18px;}
+  .rfoot{padding:6px 22px 0;}
+  .again{width:100%;border:1px solid var(--line);background:#fff;border-radius:16px;padding:17px;
+    font-size:15px;font-weight:700;color:var(--ink);font-family:inherit;cursor:pointer;}
+  .hint{font-size:12.5px;color:#9C9486;text-align:center;line-height:1.8;margin-top:18px;}
+  .fade{animation:f .42s ease both;}
+  @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ 结果库（护城河在这一层） ============ */
+const TYPES = [
+  {
+    id:0, name:"死线战士", sub:"别人说你拖延症晚期",
+    tag:"你不是懒，你只在死线前有输出。",
+    flaw:"事情在你手上能放三周。每次打开都嫌烦，然后合上，去干点更不重要的事。你自己也骂过自己：这人是不是废了。可到了交的前一晚，脑子突然通了，一口气干完，质量居然还行。",
+    cost:"前期全是焦虑，玩也玩不痛快；一起做事的人会觉得你不靠谱，不敢把关键的事交给你；至于那些没有死线的长期目标——你一件都没完成过。",
+    value:"你在高压、短周期、信息不全的时候输出最好。别人要磨一个月的东西，你一夜能出八成，而那八成往往就够用了。你能在没有准备好、没有退路的情况下拍板。这是一种别人练不出来的能力。",
+    keep:"你要治的不是自律，是死线。给自己造会真的疼的截止时间，比任何计划表都管用。",
+    jobs:["活动执行","媒体编辑","投标","急诊","创业早期","危机公关"],
+    quote:"你的效率不是练出来的，是逼出来的。"
+  },
+  {
+    id:1, name:"预演狂", sub:"别人说你内耗、想太多",
+    tag:"你不是纠结，你在提前把所有坏结局演完。",
+    flaw:"一件小事能在脑子里演二十遍。发条消息先想对方会怎么回，出门前把可能出的岔子全想一遍。别人问你“你怎么还没决定”，你也答不上来——你不是没想，你是想得太多了。",
+    cost:"决策慢，机会在你思考的时候被人拿走了；睡前脑子关不掉，长期耗电；很多事你想了三天没动手，别人两小时就做完了。",
+    value:"你是唯一在事情发生之前就看到结局的人。风控、复盘、挑漏洞、预判翻车——这些别人真做不来。真出事那天，你早想过一遍了，所以你反而是最不慌的那个。一个团队里没有你这种人，是要出事的。",
+    keep:"你要的不是“别想”，是给想出来的东西一个出口。写下来，它就不再在脑子里转。",
+    jobs:["风控","审计","编辑","测试","法务","战略","投资尽调"],
+    quote:"你不是内耗，你在替所有人先翻一遍车。"
+  },
+  {
+    id:2, name:"点火器", sub:"别人说你三分钟热度",
+    tag:"你不是没长性，你是冷启动专业户。",
+    flaw:"收藏夹里存了一百个“以后要做”。新东西上手特别快，快到别人还没开始，你已经换下一个了。家里人问你在搞什么，你说不清楚，因为确实每样都只搞了一半。",
+    cost:"什么都懂一点，什么都拿不出手；简历上没有一件能说三年的事；别人会给你贴一个标签：不靠谱。",
+    value:"从 0 到 1 你比别人快十倍。而 0 到 1 恰恰是最难、最没人愿意干的一段——你不觉得难，你只觉得兴奋。把陌生变熟是你的本能，绝大多数人一辈子都学不会。",
+    keep:"你不用逼自己深耕。你需要的是一个能收尾的搭档，或者一套能反复用的模板。",
+    jobs:["新业务BD","早期项目","探店选品","投放测试","增长","起号"],
+    quote:"别人怕从零开始，你只怕从零开始太慢。"
+  },
+  {
+    id:3, name:"高感器", sub:"别人说你玻璃心",
+    tag:"你不是脆弱，你是分辨率太高。",
+    flaw:"一句话能在心里过一夜。别人一个眼神，你能读出一整段剧情。做得不错的事不敢发，怕人一句“就这”。你很想变成那种“不在乎别人怎么说”的人，但你装不了三天。",
+    cost:"容易被消耗；明明有能力却一直不展示；一句无心的评价你能记很久；真正该争取的时候，你退了一步。",
+    value:"你的分辨率是真高。你能听出话里那层没说出口的意思，能一眼看出一个页面的哪一像素不对劲，能感觉到客户嘴上说好、其实不满意。这不是病，这是很多岗位花钱都买不到的东西。",
+    keep:"你要练的不是脸皮厚，是判断“这条信息归谁”——大多数评价，跟你没关系。",
+    jobs:["用户研究","文案","设计","护理","客户洞察","内容审核"],
+    quote:"你不是脆弱，你是分辨率太高，而这个世界是低清的。"
+  },
+  {
+    id:4, name:"深潜者", sub:"别人说你不合群",
+    tag:"你不是孤僻，你把带宽全给了一件事。",
+    flaw:"聚会想早走，群聊不回，能一个人待着绝不两个人。不是你讨厌谁，是社交真的在耗你的电。别人以为你高冷，其实你只是不知道说什么，说完还累。",
+    cost:"机会常常长在饭桌上；别人会误解你；所有需要“露脸”的事你一直在躲，然后看着不如你的人先上去了。",
+    value:"你能在一件事上一个人待很久，而这是现在最稀缺的能力。别人一天被打断十次，你一次都没被打断。深度、耐心、不被打扰的专注——这三样东西现在比聪明值钱。",
+    keep:"你不需要变外向，你需要一个不需要你外向的赛道。",
+    jobs:["独立开发","写作","研究","后端","数据","手艺"],
+    quote:"你不是不合群，你只是不想把命花在寒暄上。"
+  },
+  {
+    id:5, name:"总控台", sub:"别人说你事多、控制欲强",
+    tag:"你不是爱管，你是见不得事情烂在半路。",
+    flaw:"别人做的东西你总要改一遍，看不下去。饭局上你会不自觉地安排座位，项目里你会记得所有人的进度。你嘴上说“随便”，手上已经在做表了。",
+    cost:"特别累；别人觉得你不信任他；你一个人扛了三个人的活，最后还被评价“难合作”；你不敢放手，因为放手真的会出事。",
+    value:"只要你在，事情就不会烂尾。你是那个记得所有细节、在崩之前就发现要崩的人。别人做到八分，你能做到九分半。团队里可以没有很多人，但很难没有你。",
+    keep:"你要放下的不是标准，是“允许别人做到七分”。",
+    jobs:["项目管理","品控","制片","运营","供应链","活动统筹"],
+    quote:"你不是控制欲强，你是唯一记得 deadline 的人。"
+  },
+  {
+    id:6, name:"润滑剂", sub:"别人说你没主见、老好人",
+    tag:"你不是软，你能听见别人没说出口的那句话。",
+    flaw:"别人一句话你就改主意。点菜的时候问一圈，最后自己想吃的一个都没点上。吵不起来，一吵你就先道歉。事后你会生自己的气，但下一次还是一样。",
+    cost:"被占便宜；累；你的需求永远排在最后；有人会把你的好当成理所当然，然后你就更难拒绝。",
+    value:"你能提前读到空气。一个团队里有没有你，气氛完全是两回事。你能让最难搞的两个人坐在一起把事谈完——这个能力极贵，而且学不来。",
+    keep:"你要练的不是变强硬，是“先说自己要什么，再照顾别人”。顺序换一下就行。",
+    jobs:["客户成功","销售","HR","运营协调","公关","教培"],
+    quote:"你不是没主见，你是把所有人的感受都算进去了。"
+  },
+  {
+    id:7, name:"成本雷达", sub:"别人说你抠门、计较",
+    tag:"你不是小气，你对浪费有生理反应。",
+    flaw:"买什么都要比价，同一件东西能翻三个平台。朋友说你至于吗，你说至于。有时候为了省十块钱，你花了一个小时——这个你也知道不划算，但你就是过不去。",
+    cost:"该花的钱不花，错过机会；被人贴标签；在需要“大方”的场合你会不自在；有些关系就是被这一点磨没的。",
+    value:"你对“浪费”有生理反应。别人看不见的隐性成本，你一眼就看出来：这个流程多两个人、这个方案多花三天、这个价格里藏着多少水分。谈判、采购、定价、砍预算，你是天生的。",
+    keep:"你要练的不是变大方，是分清“成本”和“投资”。",
+    jobs:["采购","成本核算","谈判","财务","定价","供应链"],
+    quote:"你不是抠，你是唯一算得清这笔账的人。"
+  }
+];
+
+/* ============ 题库：24 题 × 4 选项，8 型各出现 12 次 ============ */
+const QS = [
+ {q:"周六早上醒来，你发现今天一整天没有任何安排。",o:[
+   {t:"先躺着。反正有一整天，到晚上八点才开始干点什么。",k:0},
+   {t:"躺着，然后在脑子里把下周可能出问题的事过了一遍，一天就没了。",k:1},
+   {t:"立刻打开收藏夹，挑一个新东西开始搞，搞到一半去看别的了。",k:2},
+   {t:"什么都不想做，但一直在意昨天那条没回的消息。",k:3}]},
+
+ {q:"周四下午，领导丢给你一个任务，说明天上午要。",o:[
+   {t:"先问清所有细节和验收标准，列一张表，再动手。",k:5},
+   {t:"先答应下来，然后挨个问同事要资料，怕给人添麻烦又怕做不好。",k:6},
+   {t:"第一反应是这活儿要花多少时间、值不值、能不能套现成的。",k:7},
+   {t:"先放着，等晚上十点有感觉了再一口气干完。",k:0}]},
+
+ {q:"群里有人 @ 所有人，说“大家看下这个”。",o:[
+   {t:"第一个点开，觉得有点意思，顺手转到另一个群。",k:2},
+   {t:"先看是谁发的、语气对不对，是不是在说我。",k:3},
+   {t:"扫一眼，跟我没关系，划走，不回。",k:4},
+   {t:"看完，顺手把要点整理成三行发回去。",k:5}]},
+
+ {q:"朋友把一份方案发给你，说“帮我看看”。",o:[
+   {t:"先看多长，“这么长？”，然后只翻结论和预算那页。",k:7},
+   {t:"想着晚上再细看，然后就忘了，第二天被问才想起来。",k:0},
+   {t:"看得特别细，连标点都挑，然后开始担心他会不会嫌我太挑。",k:1},
+   {t:"看了开头很兴奋，给他出了五个新方向，然后就不管了。",k:2}]},
+
+ {q:"网购一件衣服，两个颜色挑不出来。",o:[
+   {t:"直接买黑或灰，不纠结，反正都能穿。",k:4},
+   {t:"翻评价、看买家秀、比面料，做一张对比表。",k:5},
+   {t:"发群里问朋友，谁说的多就听谁的。",k:6},
+   {t:"算单价、算运费、算能穿几次，最后买便宜那个。",k:7}]},
+
+ {q:"出发旅行前一天晚上。",o:[
+   {t:"把可能出的问题全想一遍，充电宝、药、现金，装了三遍。",k:1},
+   {t:"临时改主意，想加一个没在计划里的地方。",k:2},
+   {t:"担心同住的人作息不合、担心说错话，有点不想去了。",k:3},
+   {t:"行李十分钟收完，戴上耳机，谁也别跟我说话。",k:4}]},
+
+ {q:"开会时你突然有个想法，但不确定对不对。",o:[
+   {t:"先看领导表情，气氛对了才小声说，说完补一句“可能不太成熟”。",k:6},
+   {t:"先算这想法要花多少钱、几个人、多久，算完觉得不划算就不说了。",k:7},
+   {t:"憋着，等会快结束、大家催进度的时候一口气说完，效果意外地好。",k:0},
+   {t:"在脑子里把反对意见演练了一遍，演练完，会已经散了。",k:1}]},
+
+ {q:"有人当面说“你这个做得不行”。",o:[
+   {t:"笑着说“我再改改”，回家反复想那句话的语气，想了一晚上。",k:3},
+   {t:"哦，哪不行？说具体点。然后回去改。",k:4},
+   {t:"立刻要一个明确的验收标准——“不行”是按什么标准不行。",k:5},
+   {t:"先道歉，再解释，最后连自己也觉得是我的错。",k:6}]},
+
+ {q:"你刚学会一个挺有意思的新技能。",o:[
+   {t:"学了个开头，等哪天有个必须用它的场合再说。",k:0},
+   {t:"先研究这行的天花板、失败案例、要投入多少，研究完热情没了。",k:1},
+   {t:"当天就发了个作品，第二天又去学下一个了。",k:2},
+   {t:"做得不错但不敢发，怕被人说“就这”。",k:3}]},
+
+ {q:"排队排了四十分钟，前面还有五个人。",o:[
+   {t:"开始估还要多久，查有没有别的窗口、能不能线上办。",k:5},
+   {t:"忍着。虽然很烦，但不好意思去问能不能插一下。",k:6},
+   {t:"算这四十分钟值多少钱，开始后悔没早点来。",k:7},
+   {t:"掏手机刷，刷到队伍动了才反应过来。",k:0}]},
+
+ {q:"朋友聚会，一屋子人你只认识两个。",o:[
+   {t:"主动去跟最陌生的人搭话，聊两句就熟了。",k:2},
+   {t:"站在熟人旁边，一直在意自己刚才那句话是不是冷场了。",k:3},
+   {t:"找个角落坐着，等熟人来找我，或者提前走。",k:4},
+   {t:"观察谁跟谁关系好，默默把座位和话题安排明白。",k:5}]},
+
+ {q:"同事在群里汇报了你们一起做的事，只提了自己。",o:[
+   {t:"心里算了一下自己的份额，觉得不值当撕，就算了。",k:7},
+   {t:"想着“回头再说”，然后一直没说，但心里记着。",k:0},
+   {t:"开始想他是不是故意的、以后合作会不会吃亏，想了很久。",k:1},
+   {t:"直接补一句“补充下我那部分”，说完就过去了，不记仇。",k:2}]},
+
+ {q:"刷到一个看起来能赚钱的新项目。",o:[
+   {t:"先自己研究三天，不看别人怎么说。",k:4},
+   {t:"先拆它的流程、成本、风险，列一张表。",k:5},
+   {t:"先问朋友要不要一起做，一个人不太敢开始。",k:6},
+   {t:"先算投入产出比，算不过就不看第二眼。",k:7}]},
+
+ {q:"房间乱了一周，今天终于受不了了。",o:[
+   {t:"开始整理，整理到一半开始翻旧东西，翻出一堆回忆。",k:1},
+   {t:"一鼓作气收拾完，顺便重新布置一遍，三天后又乱。",k:2},
+   {t:"收拾的时候一直纠结“这个该不该扔”，扔了又后悔。",k:3},
+   {t:"只收拾桌面那一块，看不见的地方不管。",k:4}]},
+
+ {q:"你发的内容下面有人留了条不客气的评论。",o:[
+   {t:"先回一句“谢谢建议”，然后删了又写写了又删。",k:6},
+   {t:"看一眼，觉得跟这种人吵不值，直接不理。",k:7},
+   {t:"懒得回，等有空了再说，然后忘了。",k:0},
+   {t:"反复看那句话，想他为什么这么说，是不是我真的有问题。",k:1}]},
+
+ {q:"让你组织一次十个人的聚餐。",o:[
+   {t:"最怕有人不满意，反复问每个人想吃什么。",k:3},
+   {t:"找个安静的店，定好时间地点，发群，别的不管。",k:4},
+   {t:"定预算、定人数、定菜单、定时间，全部拉表。",k:5},
+   {t:"谁的忌口都记着，最后自己想吃的一个都没点上。",k:6}]},
+
+ {q:"一个不太熟的人找你借两千块。",o:[
+   {t:"先拖着，“我想想”，拖到最后不知道怎么回。",k:0},
+   {t:"想他为什么不找别人、会不会不还、不还会不会尴尬，想一整晚。",k:1},
+   {t:"凭感觉，觉得人还行就借了，也没多想。",k:2},
+   {t:"不好意思拒绝，借了，然后每天焦虑。",k:3}]},
+
+ {q:"一份八十页的资料，明天要看。",o:[
+   {t:"先看目录，划重点，做一份摘要。",k:5},
+   {t:"从头一页一页看，怕漏掉，看到半夜。",k:6},
+   {t:"先找有没有别人做好的总结版。",k:7},
+   {t:"明天早上再看，反正现在看不进去。",k:0}]},
+
+ {q:"接到一个需求，说得特别模糊。",o:[
+   {t:"先做一个大概的样子出来，边做边问。",k:2},
+   {t:"不敢多问，怕显得笨，自己猜着做，做完才发现方向错了。",k:3},
+   {t:"自己先想一套逻辑，做完再拿去对。",k:4},
+   {t:"把模糊的地方一条条列出来，逼对方确认。",k:5}]},
+
+ {q:"买了个新电子产品，说明书很厚。",o:[
+   {t:"先看有没有便宜替代，买完立刻比价看有没有买贵。",k:7},
+   {t:"先拆开用，用不明白再说。",k:0},
+   {t:"把说明书看完，连“注意事项”那一页都看。",k:1},
+   {t:"把所有功能都试一遍，试完就放抽屉了。",k:2}]},
+
+ {q:"你和一个人意见完全相反，而且你觉得自己是对的。",o:[
+   {t:"说一次，对方不听就算了，不争。",k:4},
+   {t:"摆事实、列数据，一定要说服。",k:5},
+   {t:"说两句就退让，“你说的也有道理”。",k:6},
+   {t:"算一下争下去要花多少时间和关系，觉得不值就算了。",k:7}]},
+
+ {q:"手机上下了一个新 App。",o:[
+   {t:"先看隐私条款和权限，犹豫要不要授权。",k:1},
+   {t:"十分钟把所有功能点一遍，然后卸载。",k:2},
+   {t:"先看评论区和评分，怕踩坑。",k:3},
+   {t:"只用一个功能，其他全关通知。",k:4}]},
+
+ {q:"有人很认真地夸你。",o:[
+   {t:"赶紧说“没有没有”，把功劳推给别人。",k:6},
+   {t:"心里想他是不是有事求我。",k:7},
+   {t:"嘴上说“还行吧”，心里挺高兴，回头就忘了。",k:0},
+   {t:"开始分析他为什么夸我，是不是在暗示什么。",k:1}]},
+
+ {q:"一天结束，躺在床上。",o:[
+   {t:"把今天说过的每句话回放一遍，找自己哪里说错了。",k:3},
+   {t:"脑子很空，或者在想的是一件跟今天无关的事。",k:4},
+   {t:"在脑子里过一遍明天的安排，确认没有遗漏才睡。",k:5},
+   {t:"想起白天某个人的表情，担心是不是自己惹到他了。",k:6}]}
+];
+
+const COLORS = ["#E8503A","#3C5BD6","#DE9A2E","#D2618F","#2F6E6A","#6B5BD6","#4E9E63","#8A6A3C"];
+
+/* ============ 逻辑 ============ */
+const app = document.getElementById('app');
+let idx = 0, scores = new Array(8).fill(0), picked = null, locked = false;
+
+function goCover(){
+  app.innerHTML = `<section class="cover fade">
+    <div class="kicker">S H O R T B O A R D &nbsp; R E P O R T</div>
+    <h1 class="title">短板<br><span class="hl">说明书</span></h1>
+    <div class="subtitle">测测你的缺点<br>值多少钱</div>
+    <div class="rule"></div>
+    <p class="lead">它不测你有多好。<br>它测你最想改掉的那个毛病，<b>在什么场景下是负债，在什么场景下是资产</b>，以及——靠它能吃哪碗饭。</p>
+    <div class="meta">
+      <span class="chip">24 道情境题</span>
+      <span class="chip">约 3 分钟</span>
+      <span class="chip">8 种短板原型</span>
+    </div>
+    <div class="btn"><button id="start">开始测我的毛病</button></div>
+    <p class="tiny">结果仅供娱乐与自我参考，不构成任何专业建议</p>
+  </section>`;
+  document.getElementById('start').onclick = ()=>{ idx=0; scores=new Array(8).fill(0); renderQ(); };
+}
+
+function renderQ(){
+  const q = QS[idx];
+  const pct = Math.round(idx / QS.length * 100);
+  app.innerHTML = `<section class="quiz fade">
+    <div class="bar"><span>第 <span class="num">${idx+1}</span> / ${QS.length} 题</span><span>选最像你的那个</span></div>
+    <div class="track"><i style="width:${pct}%"></i></div>
+    <div class="q">${q.q}</div>
+    <div class="opts" id="opts">
+      ${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="idx">${'ABCD'[i]}</span>${o.t}</button>`).join('')}
+    </div>
+  </section>`;
+  locked = false;
+  app.querySelectorAll('.opt').forEach(b=>{
+    b.onclick = ()=>{
+      if(locked) return; locked = true;
+      b.classList.add('sel');
+      scores[q.o[+b.dataset.i].k] += 1;
+      setTimeout(()=>{ idx++; if(idx < QS.length) renderQ(); else renderResult(); }, 260);
+    };
+  });
+  window.scrollTo(0,0);
+}
+
+function renderResult(){
+  const ranked = scores.map((s,i)=>({s,i})).sort((a,b)=> b.s-a.s || a.i-b.i);
+  const top = ranked[0], second = ranked[1];
+  const T = TYPES[top.i], C = COLORS[top.i];
+  const mixed = (top.s - second.s) <= 1;
+  const S = TYPES[second.i];
+
+  app.innerHTML = `<section class="res fade">
+    <div class="rhead" style="background:${C}">
+      <div class="score">REPORT NO.0${top.i+1} / 08</div>
+      <div class="rk">你的短板原型</div>
+      <h2 class="rn">${T.name}</h2>
+      <div class="rs">${T.sub}</div>
+      <div class="rt">${T.tag}</div>
+    </div>
+    <div class="blocks">
+      <div class="blk"><h3>别人眼里的你</h3><p>${T.flaw}</p></div>
+      <div class="blk"><h3>它让你在哪吃了亏</h3><p>${T.cost}</p></div>
+      <div class="blk"><h3>它在哪里是资产</h3><p>${T.value}</p></div>
+      <div class="blk quote"><p>“${T.quote}”</p></div>
+      <div class="blk"><h3>这毛病能吃哪碗饭</h3><div class="jobs">${T.jobs.map(j=>`<span class="job">${j}</span>`).join('')}</div></div>
+      <div class="blk"><h3>不用改，只要换</h3><p>${T.keep}</p></div>
+      ${mixed ? `<div class="blk"><h3>你还有第二面</h3><p>你的「${S.name}」分也几乎最高（${S.sub}）。你身上同时跑着两套系统，具体哪面出现，取决于当时谁在旁边。</p></div>` : ``}
+    </div>
+    <div class="rfoot">
+      <button class="again" id="again">重新测一次</button>
+      <p class="hint">截图这张结果页，发给那个最懂你毛病的人。</p>
+    </div>
+  </section>`;
+  document.getElementById('again').onclick = goCover;
+  window.scrollTo(0,0);
+}
+
+/* 预览：地址栏加 #p=0 ~ #p=7 直接看某个结果 */
+function boot(){
+  const m = location.hash.match(/p=(\d)/);
+  if(location.search.indexOf('shot')>-1){
+    const app = document.getElementById('app');
+    app.style.width='390px'; app.style.maxWidth='none';
+    app.style.zoom = (window.innerWidth/390).toFixed(4);
+    document.body.style.justifyContent='flex-start';
+  }
+  if(m){ const n=+m[1]; scores = new Array(8).fill(0); scores[n]=12; scores[(n+3)%8]=5; renderResult(); }
+  else goCover();
+}
+window.addEventListener('hashchange', boot);
+boot();
+</script>
+</body>
+</html>
